@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShieldBlock</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="logo">
+      <span class="shield-icon">🛡️</span>
+      <span class="brand">ShieldBlock</span>
+    </div>
+    <label class="toggle" title="Enable / Disable ShieldBlock">
+      <input type="checkbox" id="masterToggle" />
+      <span class="slider"></span>
+    </label>
+  </header>
+
+  <!-- Status banner -->
+  <div class="status-banner" id="statusBanner">
+    <span id="statusText">Protection Active</span>
+  </div>
+
+  <!-- Stats grid -->
+  <section class="stats-grid">
+    <div class="stat-card" id="card-total">
+      <div class="stat-value" id="stat-total">0</div>
+      <div class="stat-label">Total Blocked</div>
+    </div>
+    <div class="stat-card" id="card-ads">
+      <div class="stat-value" id="stat-ads">0</div>
+      <div class="stat-label">Ads</div>
+    </div>
+    <div class="stat-card" id="card-trackers">
+      <div class="stat-value" id="stat-trackers">0</div>
+      <div class="stat-label">Trackers</div>
+    </div>
+    <div class="stat-card" id="card-malware">
+      <div class="stat-value" id="stat-malware">0</div>
+      <div class="stat-label">Malware</div>
+    </div>
+  </section>
+
+  <!-- Current site -->
+  <section class="site-section">
+    <div class="site-row">
+      <span class="site-icon">🌐</span>
+      <span class="site-domain" id="siteDomain">—</span>
+      <button class="whitelist-btn" id="whitelistBtn" title="Whitelist this site">Allow</button>
+    </div>
+    <p class="site-blocked" id="siteBlockedCount"></p>
+  </section>
+
+  <!-- Filter toggles -->
+  <section class="filters">
+    <div class="filter-row">
+      <label class="filter-label">
+        <span>🚫 Block Ads</span>
+        <label class="toggle sm">
+          <input type="checkbox" id="blockAds" />
+          <span class="slider"></span>
+        </label>
+      </label>
+    </div>
+    <div class="filter-row">
+      <label class="filter-label">
+        <span>👁️ Block Trackers</span>
+        <label class="toggle sm">
+          <input type="checkbox" id="blockTrackers" />
+          <span class="slider"></span>
+        </label>
+      </label>
+    </div>
+    <div class="filter-row">
+      <label class="filter-label">
+        <span>🦠 Block Malware</span>
+        <label class="toggle sm">
+          <input type="checkbox" id="blockMalware" />
+          <span class="slider"></span>
+        </label>
+      </label>
+    </div>
+    <div class="filter-row">
+      <label class="filter-label">
+        <span>🎨 Cosmetic Filtering</span>
+        <label class="toggle sm">
+          <input type="checkbox" id="cosmeticFiltering" />
+          <span class="slider"></span>
+        </label>
+      </label>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <button class="link-btn" id="openOptions">⚙️ Options</button>
+    <button class="link-btn" id="resetStats">🔄 Reset Stats</button>
+  </footer>
+
+  <script src="popup.js" type="module"></script>
+</body>
+</html>

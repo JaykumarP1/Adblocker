@@ -1,0 +1,229 @@
+/* ── Reset & base ────────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0f1117;
+  --surface: #1a1d27;
+  --surface2: #22263a;
+  --accent: #4f8ef7;
+  --accent-green: #22c55e;
+  --accent-red: #ef4444;
+  --accent-yellow: #f59e0b;
+  --text: #e2e8f0;
+  --text-muted: #64748b;
+  --border: rgba(255,255,255,0.08);
+  --radius: 10px;
+  --transition: 0.2s ease;
+}
+
+body {
+  width: 320px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--bg);
+  line-height: 1.4;
+  overflow: hidden;
+}
+
+/* ── Header ──────────────────────────────────────────────────────────────────── */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+.shield-icon { font-size: 20px; }
+
+/* ── Toggle switch ───────────────────────────────────────────────────────────── */
+.toggle {
+  position: relative;
+  display: inline-flex;
+  width: 44px;
+  height: 24px;
+  cursor: pointer;
+}
+.toggle.sm { width: 36px; height: 20px; }
+
+.toggle input { opacity: 0; width: 0; height: 0; }
+
+.slider {
+  position: absolute;
+  inset: 0;
+  background: var(--surface2);
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  transition: background var(--transition);
+}
+.slider::before {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform var(--transition);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+}
+.toggle.sm .slider::before { width: 12px; height: 12px; }
+
+input:checked + .slider { background: var(--accent); border-color: var(--accent); }
+input:checked + .slider::before { transform: translateY(-50%) translateX(20px); }
+.toggle.sm input:checked + .slider::before { transform: translateY(-50%) translateX(16px); }
+
+/* ── Status banner ───────────────────────────────────────────────────────────── */
+.status-banner {
+  padding: 8px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  background: rgba(34,197,94,0.15);
+  color: var(--accent-green);
+  letter-spacing: 0.5px;
+  transition: all var(--transition);
+}
+.status-banner.off {
+  background: rgba(239,68,68,0.12);
+  color: var(--accent-red);
+}
+
+/* ── Stats grid ──────────────────────────────────────────────────────────────── */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: var(--border);
+  margin: 0;
+}
+
+.stat-card {
+  background: var(--surface);
+  padding: 12px 6px 10px;
+  text-align: center;
+  transition: background var(--transition);
+}
+.stat-card:hover { background: var(--surface2); }
+
+.stat-value {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--accent);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+#card-ads .stat-value { color: #fb923c; }
+#card-trackers .stat-value { color: #a78bfa; }
+#card-malware .stat-value { color: var(--accent-red); }
+
+.stat-label {
+  font-size: 10px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* ── Site section ────────────────────────────────────────────────────────────── */
+.site-section {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.site-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.site-icon { font-size: 14px; flex-shrink: 0; }
+
+.site-domain {
+  flex: 1;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.whitelist-btn {
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  background: transparent;
+  transition: all var(--transition);
+  white-space: nowrap;
+}
+.whitelist-btn:hover { background: var(--accent); color: #fff; }
+.whitelist-btn.whitelisted { border-color: var(--accent-red); color: var(--accent-red); }
+.whitelist-btn.whitelisted:hover { background: var(--accent-red); color: #fff; }
+
+.site-blocked {
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* ── Filters ─────────────────────────────────────────────────────────────────── */
+.filters {
+  background: var(--bg);
+  padding: 4px 0;
+}
+
+.filter-row {
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--border);
+  transition: background var(--transition);
+}
+.filter-row:last-child { border-bottom: none; }
+.filter-row:hover { background: var(--surface); }
+
+.filter-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  gap: 10px;
+}
+
+/* ── Footer ──────────────────────────────────────────────────────────────────── */
+.footer {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 16px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+
+.link-btn {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 12px;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 6px;
+  transition: all var(--transition);
+}
+.link-btn:hover { color: var(--text); background: var(--surface2); }
