@@ -8,7 +8,8 @@
     "declarativeNetRequestFeedback",
     "storage",
     "tabs",
-    "webNavigation"
+    "webNavigation",
+    "webRequest"
   ],
   "host_permissions": [
     "<all_urls>"
@@ -38,13 +39,15 @@
       "matches": ["<all_urls>"],
       "js": ["src/content.js"],
       "run_at": "document_start",
-      "all_frames": true
+      "all_frames": true,
+      "match_about_blank": true
     },
     {
       "matches": ["<all_urls>"],
       "js": ["src/page_guard.js"],
       "run_at": "document_start",
       "all_frames": true,
+      "match_about_blank": true,
       "world": "MAIN"
     }
   ],

@@ -90,7 +90,7 @@ async function applyWhitelistRules() {
     priority: 100,
     action: { type: 'allow' },
     condition: {
-      requestDomains: [domain],
+      initiatorDomains: [domain],
       resourceTypes: [
         'main_frame', 'sub_frame', 'script', 'image',
         'xmlhttprequest', 'media', 'font', 'stylesheet', 'other'
@@ -111,15 +111,43 @@ async function applyRulesetToggles(settings) {
     blockTrackers: 'ruleset_trackers',
     blockMalware: 'ruleset_malware'
   };
+  const masterEnabled = settings.enabled !== false;
   const enable = [], disable = [];
   for (const [key, rulesetId] of Object.entries(map)) {
-    if (settings[key] !== false) enable.push(rulesetId);
+    if (masterEnabled && settings[key] !== false) enable.push(rulesetId);
     else disable.push(rulesetId);
   }
   await chrome.declarativeNetRequest.updateEnabledRulesets({
     enableRulesetIds: enable,
     disableRulesetIds: disable
   });
+}
+
+// ─── Real-time Block Counting ─────────────────────────────────────────────────
+const RULESET_CATEGORY = {
+  ruleset_ads: 'ads',
+  ruleset_trackers: 'trackers',
+  ruleset_malware: 'malware'
+};
+
+if (chrome.declarativeNetRequest.onRuleMatchedDebug) {
+  chrome.declarativeNetRequest.onRuleMatchedDebug.addListener((info) => {
+    if (info.rule?.action?.type === 'allow') return;
+    const category = RULESET_CATEGORY[info.rule?.rulesetId] || 'ads';
+    let domain = '';
+    try { domain = new URL(info.request.url).hostname; } catch {}
+    stats.recordBlock(info.request?.tabId, domain, category);
+  });
+} else if (chrome.webRequest?.onErrorOccurred) {
+  chrome.webRequest.onErrorOccurred.addListener(
+    (details) => {
+      if (details.error !== 'net::ERR_BLOCKED_BY_CLIENT') return;
+      let domain = '';
+      try { domain = new URL(details.url).hostname; } catch {}
+      stats.recordBlock(details.tabId, domain, 'ads');
+    },
+    { urls: ['<all_urls>'] }
+  );
 }
 
 // ─── Tab tracking for per-site stats ──────────────────────────────────────────
