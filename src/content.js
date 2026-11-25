@@ -109,33 +109,76 @@
   const domObserver = new MutationObserver(() => {
     if (!styleInjected) injectCosmeticCSS();
     scanAndRemove();
+    removeAdByText();
   });
 
   document.addEventListener('DOMContentLoaded', () => {
     injectCosmeticCSS();
     scanAndRemove();
+    removeAdByText();
     domObserver.observe(document.body, { childList: true, subtree: true });
+    // Also run on a short delay to catch late-rendered ads
+    setTimeout(removeAdByText, 500);
+    setTimeout(removeAdByText, 1500);
+    setTimeout(removeAdByText, 3000);
   });
 
   // ── Block fake native confirm/alert dialogs used as ad gates ─────────────────
-  // Sites like mangakatana use window.confirm("Please confirm to continue") as an ad
+  // Auto-dismiss any confirm/alert that looks like an ad gate or bot check
   const _confirm = window.confirm.bind(window);
   window.confirm = function (msg) {
-    if (/confirm to continue|click ok to continue|please confirm|verify you are/i.test(msg || '')) {
-      console.log('[ShieldBlock] Blocked fake confirm dialog:', msg);
-      return true; // Auto-dismiss by returning true (as if user clicked OK)
+    console.log('[ShieldBlock] confirm() intercepted:', msg);
+    // Block ALL confirm dialogs from known ad-gate patterns
+    if (/confirm|continue|bot|human|verify|allow|notification|subscribe|click ok|press ok/i.test(msg || '')) {
+      console.log('[ShieldBlock] Blocked confirm dialog:', msg);
+      return true; // dismiss as if user clicked OK
     }
     return _confirm(msg);
   };
 
   const _alert = window.alert.bind(window);
   window.alert = function (msg) {
-    if (/advertisement|sponsored|please allow|click ok/i.test(msg || '')) {
-      console.log('[ShieldBlock] Blocked fake alert:', msg);
+    if (/ad|sponsor|allow|notification|subscribe|verify|bot|continue/i.test(msg || '')) {
+      console.log('[ShieldBlock] Blocked alert:', msg);
       return;
     }
     return _alert(msg);
   };
+
+  // ── Hide "Remove ad" containers (self-hosted ads on manga/streaming sites) ───
+  // These ads are served from the site's own domain so network rules can't block
+  // them — but we can find their container by the "Remove ad" link they inject.
+  function removeAdByText() {
+    // Find any element whose text is exactly "Remove ad" or "Remove Ad"
+    document.querySelectorAll('a, span, div, button').forEach((el) => {
+      const t = el.innerText?.trim();
+      if (/^remove\s*ad$/i.test(t)) {
+        // Walk up to find the ad container (usually 2–4 levels up)
+        let parent = el.parentElement;
+        for (let i = 0; i < 5; i++) {
+          if (!parent) break;
+          const rect = parent.getBoundingClientRect();
+          // Hide the first ancestor that's a reasonable ad-sized box
+          if (rect.width > 100 && rect.height > 50) {
+            parent.style.setProperty('display', 'none', 'important');
+            console.log('[ShieldBlock] Hid "Remove ad" container:', parent);
+            break;
+          }
+          parent = parent.parentElement;
+        }
+      }
+    });
+
+    // Also hide elements by common ad-text content patterns
+    document.querySelectorAll('div, section, aside').forEach((el) => {
+      // Skip if already hidden or is structural
+      if (el.children.length > 10) return;
+      const text = el.innerText?.trim() || '';
+      if (/^(advertisement|sponsored content|sponsored by)$/i.test(text)) {
+        el.style.setProperty('display', 'none', 'important');
+      }
+    });
+  }
 
   // ── Block window.open() popunders (new tab ads) ───────────────────────────────
   const _open = window.open.bind(window);
